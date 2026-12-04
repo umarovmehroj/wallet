@@ -1,5 +1,25 @@
+import json
+
+DATA_FILE = "data.json"
+
+def load_expenses():
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []
+
+
+def save_expenses(expenses):
+    with open(DATA_FILE, "w", encoding="utf-8") as file:
+        json.dump(expenses, file, ensure_ascii=False, indent=2)
+
+
+
+
+
 def main():
-    expenses = []
+    expenses = load_expenses()
 
     while True:
         print()
@@ -16,6 +36,7 @@ def main():
             amount =int(input("Сумма: " ))
             category = input("Категория: ")
             expenses.append({"amount": amount, "category": category})
+            save_expenses(expenses)
             print("Записал!")
         elif choice == "2":
             if not expenses:

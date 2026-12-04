@@ -1,4 +1,6 @@
 def main():
+    expenses = []
+
     while True:
         print()
         print("1 - добавить расход")
@@ -11,9 +13,16 @@ def main():
             print("Пока!")
             break
         elif choice == "1":
-            print("Тут скоро будет добавление")
+            amount =int(input("Сумма: " ))
+            category = input("Категория: ")
+            expenses.append({"amount": amount, "category": category})
+            print("Записал!")
         elif choice == "2":
-            print("Тут скоро будет сисок")
+            if not expenses:
+                print("Пока пусто")
+            else:
+                for expense in expenses:
+                    print(f"{expense['category']} -{expense['amount']} руб.")
         else:
             print("Нет такого пункта")
 

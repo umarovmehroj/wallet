@@ -43,12 +43,20 @@ def ask_text(prompt):
             continue
         return text
 
+def calculate_totals(expenses):
+    totals = {}
+    for expense in expenses:
+        category = expense["category"]
+        totals[category] = totals.get(category, 0) + expense["amount"]
+    return totals
+
 def show_report(expenses):
     if not expenses:
-        print("Пока пуст")
+        print("Пока пусто")
         return
 
-    totals = {}
+    totals = calculate_totals(expenses)
+
     for expense in expenses:
         category = expense["category"]
         totals[category] = totals.get(category, 0) + expense["amount"]

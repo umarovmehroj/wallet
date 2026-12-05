@@ -1,4 +1,5 @@
 import json
+import os
 
 DATA_FILE = "data.json"
 
@@ -6,15 +7,56 @@ def load_expenses():
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as file:
             return json.load(file)
-    except FileNotFoundError:
+    except (FileNotFoundError, json.decoder.JSONDecodeError):
         return []
 
 
 def save_expenses(expenses):
-    with open(DATA_FILE, "w", encoding="utf-8") as file:
+    temp_file = DATA_FILE + ".tmp"
+    with open(temp_file, "w", encoding="utf-8") as file:
         json.dump(expenses, file, ensure_ascii=False, indent=2)
+    os.replace(temp_file, DATA_FILE)
 
 
+def ask_amount():
+    while True:
+        try:
+            amount = int(input("Сумма: "))
+        except ValueError:
+            print("Нужно число цифрами. Например: 250")
+            continue
+        if amount <= 0:
+            print("Сумма должна быть больше нуля.")
+            continue
+        return amount
+
+def ask_text(prompt):
+    while True:
+        text = input(prompt).strip()
+        if not text:
+            print("Пустое значение не подойдёт.")
+            continue
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError:
+            print("Символы введены некоректно. Попробуй набрать заново.")
+            continue
+        return text
+
+def show_report(expenses):
+    if not expenses:
+        print("Пока пуст")
+        return
+
+    totals = {}
+    for expense in expenses:
+        category = expense["category"]
+        totals[category] = totals.get(category, 0) + expense["amount"]
+
+    print()
+    for category, total in sorted(totals.items()):
+        print(f"{category}: {total} руб.")
+    print(f"Всего: {sum(totals.values())} руб.")
 
 
 
@@ -25,6 +67,7 @@ def main():
         print()
         print("1 - добавить расход")
         print("2 - показать все рассходы")
+        print("3 - отчёт по категориям")
         print("0 - выход")
 
         choice = input("Выбери пункт: ")
@@ -33,8 +76,8 @@ def main():
             print("Пока!")
             break
         elif choice == "1":
-            amount =int(input("Сумма: " ))
-            category = input("Категория: ")
+            amount = ask_amount()
+            category = ask_text("Категория: ")
             expenses.append({"amount": amount, "category": category})
             save_expenses(expenses)
             print("Записал!")
@@ -44,6 +87,8 @@ def main():
             else:
                 for expense in expenses:
                     print(f"{expense['category']} -{expense['amount']} руб.")
+        elif choice =="3":
+            show_report(expenses)
         else:
             print("Нет такого пункта")
 

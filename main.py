@@ -54,6 +54,10 @@ def calculate_totals(expenses):
     return totals
 
 
+def remove_by_index(expenses, index):
+    return expenses[:index] + expenses[index + 1:]
+
+
 def show_report(expenses):
     if not expenses:
         print("Пока пусто")
@@ -96,7 +100,9 @@ def delete_expenses(expenses):
         print("Нет такого номера.")
         return
 
-    removed = expenses.pop(number - 1)
+    index = number - 1
+    removed = expenses[index]
+    expenses[:] = remove_by_index(expenses, index)
     save_expenses(expenses)
     print(f"Удалено: {removed['category']} - {removed['amount']} руб.")
 

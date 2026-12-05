@@ -64,9 +64,6 @@ def show_report(expenses):
         return
 
     totals = calculate_totals(expenses)
-    for expense in expenses:
-        category = expense["category"]
-        totals[category] = totals.get(category, 0) + expense["amount"]
 
     print()
     for category, total in sorted(totals.items()):
